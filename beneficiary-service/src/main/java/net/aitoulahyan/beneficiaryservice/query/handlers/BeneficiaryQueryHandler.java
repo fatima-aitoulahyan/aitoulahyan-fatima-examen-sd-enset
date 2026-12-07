@@ -7,7 +7,6 @@ import net.aitoulahyan.beneficiaryservice.query.queries.GetAllBeneficiariesQuery
 import net.aitoulahyan.beneficiaryservice.query.queries.GetBeneficiaryByIdQuery;
 import net.aitoulahyan.beneficiaryservice.query.repository.BeneficiaryRepository;
 import org.axonframework.queryhandling.QueryHandler;
-import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -15,6 +14,7 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class BeneficiaryQueryHandler {
+
     private final BeneficiaryRepository repository;
 
     @QueryHandler
@@ -24,12 +24,12 @@ public class BeneficiaryQueryHandler {
 
     @QueryHandler
     public Beneficiary handle(GetBeneficiaryByIdQuery query) {
-        return repository.findById(query.id())
-                .orElseThrow(() -> new RuntimeException("Bénéficiaire introuvable : " + query.id()));
+        return repository.findById(query.getId())
+                .orElseThrow(() -> new RuntimeException("Bénéficiaire introuvable : " + query.getId()));
     }
 
     @QueryHandler
     public Boolean handle(ExistsByRibQuery query) {
-        return repository.existsByRib(query.rib());
+        return repository.existsByRib(query.getRib());
     }
 }
