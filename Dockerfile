@@ -3,24 +3,24 @@ FROM eclipse-temurin:21-jdk-jammy AS build
 ARG SERVICE_MODULE
 WORKDIR /workspace
 
-# Copie du cache / fichiers Maven en premier pour optimiser les couches
-COPY .mvn/ .mvn/
-COPY mvnw pom.xml ./
+RUN apt-get update && apt-get install -y --no-install-recommends maven && rm -rf /var/lib/apt/lists/*
+
+# Copie des fichiers POM en premier pour optimiser le cache
+COPY pom.xml ./
 COPY ${SERVICE_MODULE}/pom.xml ./${SERVICE_MODULE}/pom.xml
 
-# Téléchargement des dépendances du module ciblé
-RUN chmod +x mvnw && ./mvnw -pl ${SERVICE_MODULE} -am dependency:go-offline -B
+# Pré-téléchargement des dépendances (ne bloque pas si un goal offline échoue)
+RUN mvn -f ${SERVICE_MODULE}/pom.xml dependency:go-offline -B || true
 
 # Copie des sources du module et compilation
 COPY ${SERVICE_MODULE}/src ./${SERVICE_MODULE}/src
-RUN ./mvnw -pl ${SERVICE_MODULE} -am clean package -DskipTests -B
+RUN mvn -f ${SERVICE_MODULE}/pom.xml clean package -DskipTests -B
 
 # --- Étape 2 : Image d'exécution légère (JRE 21) ---
 FROM eclipse-temurin:21-jre-jammy AS runtime
 ARG SERVICE_MODULE
 WORKDIR /app
 
-# Utilisateur non-root pour la sécurité
 RUN addgroup --system spring && adduser --system spring --ingroup spring
 USER spring:spring
 
