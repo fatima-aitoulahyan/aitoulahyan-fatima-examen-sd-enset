@@ -1,0 +1,36 @@
+<div>
+  <h2>Bénéficiaires</h2>
+
+  <form (ngSubmit)="onCreate()">
+    <input type="text" placeholder="Prénom" [(ngModel)]="firstName" name="firstName" required />
+    <input type="text" placeholder="Nom" [(ngModel)]="lastName" name="lastName" required />
+    <input type="text" placeholder="RIB (24 caractères)" [(ngModel)]="rib" name="rib" required />
+    <select [(ngModel)]="personType" name="personType">
+      <option value="PHYSICAL">PHYSICAL</option>
+      <option value="MORAL">MORAL</option>
+    </select>
+    <button type="submit">Ajouter</button>
+  </form>
+
+  <p *ngIf="message" style="color: green;">{{ message }}</p>
+  <p *ngIf="error" style="color: red;">{{ error }}</p>
+
+  <table border="1" cellpadding="6" style="margin-top: 16px;">
+    <thead>
+    <tr>
+      <th>ID</th>
+      <th>Nom complet</th>
+      <th>RIB</th>
+      <th>Type</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr *ngFor="let b of beneficiaries">
+      <td>{{ b.id }}</td>
+      <td>{{ b.firstName }} {{ b.lastName }}</td>
+      <td>{{ b.rib }}</td>
+      <td>{{ b.personType }}</td>
+    </tr>
+    </tbody>
+  </table>
+</div>

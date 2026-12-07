@@ -1,0 +1,55 @@
+<div>
+  <h2>Virements</h2>
+
+  <form (ngSubmit)="onCreate()">
+    <select [(ngModel)]="beneficiaryId" name="beneficiaryId" required>
+      <option value="" disabled>-- Choisir un bénéficiaire --</option>
+      <option *ngFor="let b of beneficiaries" [value]="b.id">
+        {{ b.firstName }} {{ b.lastName }} ({{ b.rib }})
+      </option>
+    </select>
+
+    <input type="text" placeholder="RIB source" [(ngModel)]="sourceRib" name="sourceRib" required />
+    <input type="number" placeholder="Montant (DH)" [(ngModel)]="amount" name="amount" required />
+    <input type="text" placeholder="Description" [(ngModel)]="description" name="description" />
+
+    <select [(ngModel)]="transferType" name="transferType">
+      <option value="NORMAL">NORMAL</option>
+      <option value="INSTANT">INSTANT</option>
+    </select>
+
+    <button type="submit">Effectuer le virement</button>
+  </form>
+
+  <p *ngIf="message" style="color: green;">{{ message }}</p>
+  <p *ngIf="error" style="color: red;">{{ error }}</p>
+
+  <table border="1" cellpadding="6" style="margin-top: 16px;">
+    <thead>
+    <tr>
+      <th>ID</th>
+      <th>Bénéficiaire</th>
+      <th>RIB Source</th>
+      <th>Montant</th>
+      <th>Type</th>
+      <th>Statut</th>
+      <th>Actions</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr *ngFor="let t of transfers">
+      <td>{{ t.id }}</td>
+      <td>{{ t.beneficiaryId }}</td>
+      <td>{{ t.sourceRib }}</td>
+      <td>{{ t.amount }} DH</td>
+      <td>{{ t.transferType }}</td>
+      <td><strong>{{ t.status }}</strong></td>
+      <td>
+        <button (click)="onChangeStatus(t.id, 'EXECUTED')">Exécuter</button>
+        <button (click)="onChangeStatus(t.id, 'REJECTED')">Rejeter</button>
+        <button (click)="onChangeStatus(t.id, 'CANCELED')">Annuler</button>
+      </td>
+    </tr>
+    </tbody>
+  </table>
+</div>
